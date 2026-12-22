@@ -20,6 +20,7 @@
   <depend>navmap_ros_interfaces</depend>
   <depend>pcl_conversions</depend>
   <depend>rclcpp</depend>
+  <depend>yaml-cpp</depend>
 
   <exec_depend>ament_index_python</exec_depend>
   <exec_depend>nav_msgs</exec_depend>
