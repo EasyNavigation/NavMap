@@ -398,9 +398,9 @@ ImportReport import_strataslam(
     }
     if (!g) {
       rep.warnings.push_back(
-        "floor " + std::to_string(f.id) + ": no traversability layers (strataslam "
-        "traversability): its ground is the points within the band of one height, a ramp "
-        "is cut and no layers but the floor's and the occupancy grid's are made");
+        "floor " + std::to_string(f.id) + ": no traversability layers (run `strataslam "
+        "traversability` on the map): its ground is the points within the band of one height, a "
+        "ramp is cut and no layers but the floor's and the occupancy grid's are made");
     }
     const double c = std::cos(f.theta), s = std::sin(f.theta);
     std::size_t kept = 0;
