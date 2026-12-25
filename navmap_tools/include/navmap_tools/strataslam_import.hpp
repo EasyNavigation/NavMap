@@ -115,6 +115,13 @@ struct ImportReport
 ImportReport import_strataslam(
   const std::string & root, const ImportOptions & opt, navmap::NavMap & out);
 
+/// Copies where the map is on the Earth (StrataSLAM's `georef.yaml`: the latitude, longitude and
+/// height of the frame's origin and the heading of its x axis) beside the NavMap at `navmap_path`,
+/// as `<its name>.georef.yaml`: the one that goes with the placement `which`. Returns the copy's
+/// path; empty when the map has none for that placement or its receiver did not place it.
+std::string copy_georeference(
+  const std::string & root, Placement which, const std::string & navmap_path);
+
 }  // namespace navmap_tools
 
 #endif  // NAVMAP_TOOLS__STRATASLAM_IMPORT_HPP_

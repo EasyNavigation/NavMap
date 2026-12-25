@@ -588,4 +588,20 @@ ImportReport import_strataslam(
   return rep;
 }
 
+std::string copy_georeference(
+  const std::string & root, Placement which, const std::string & navmap_path)
+{
+  const fs::path map(root);
+  const bool fused = which == Placement::Fused && fs::exists(map / "fused/floor_transforms.yaml");
+  // The fusion moves the floors: the georeference made before it is of another placement.
+  const fs::path from = fused ? map / "fused/georef.yaml" : map / "georef.yaml";
+  if (!fs::exists(from)) {return {};}
+  const auto doc = load_yaml(from);
+  if (!doc["georeferenced"] || !doc["georeferenced"].as<bool>()) {return {};}
+  fs::path to(navmap_path);
+  to.replace_extension(".georef.yaml");
+  fs::copy_file(from, to, fs::copy_options::overwrite_existing);
+  return to.string();
+}
+
 }  // namespace navmap_tools

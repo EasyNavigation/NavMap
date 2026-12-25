@@ -44,6 +44,10 @@ void usage()
     "StrataSLAM's profile has output.traversability enabled, or made by running `strataslam\n"
     "traversability <map>` first.\n"
     "\n"
+    "A map made with a GNSS receiver is on the Earth: its georef.yaml (the origin's latitude,\n"
+    "longitude and height, and the heading of x) is copied beside the NavMap, as\n"
+    "<output's name>.georef.yaml.\n"
+    "\n"
     "  --resolution m        finest NavCel (default 0.2)\n"
     "  --odometry            the floors where the odometry left them, not the fusion's\n"
     "  --floors 0,2          only these floors\n"
@@ -124,6 +128,7 @@ int main(int argc, char * argv[])
       std::cerr << "strataslam_to_navmap: cannot save " << output << ": " << ec.message() << "\n";
       return 1;
     }
+    const auto georef = navmap_tools::copy_georeference(map_dir, opt.placement, output);
     std::cout << output << ": " << rep.mesh.vertices << " vertices, " << rep.mesh.triangles <<
       " NavCels at " << opt.mesh.resolution << " m from " << rep.ground_points <<
       " ground points, " << rep.links << " transition link(s)\n";
@@ -135,6 +140,7 @@ int main(int argc, char * argv[])
       std::cout << " " << l;
     }
     std::cout << "\n";
+    if (!georef.empty()) {std::cout << "  on the Earth: " << georef << "\n";}
     for (const auto & w : rep.mesh.warnings) {
       std::cerr << "warning: " << w << "\n";
     }

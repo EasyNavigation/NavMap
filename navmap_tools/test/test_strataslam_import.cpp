@@ -296,3 +296,33 @@ TEST(StrataslamImport, RastersReadAsStrataslamWritesThem)
     std::runtime_error);
   fs::remove_all(root);
 }
+
+TEST(StrataslamImport, WhereTheMapIsOnTheEarthGoesWithTheNavMap)
+{
+  const auto read = [](const std::string & p) {
+      std::ifstream f(p);
+      return std::string(std::istreambuf_iterator<char>(f), {});
+    };
+  const std::string raw = "georeferenced: true\nheading_deg: 1.0\n";
+  const std::string moved = "georeferenced: true\nheading_deg: 2.0\n";
+  const fs::path root = make_map("georef", true);
+  const std::string out = (root / "building.navmap").string();
+  using navmap_tools::Placement;
+  // No receiver: nothing to copy.
+  EXPECT_EQ(navmap_tools::copy_georeference(root.string(), Placement::Odometry, out), "");
+  text(root / "georef.yaml", raw);
+  // The floors as fused, but the georeference is of before: not theirs.
+  EXPECT_EQ(navmap_tools::copy_georeference(root.string(), Placement::Fused, out), "");
+  const std::string copy = (root / "building.georef.yaml").string();
+  EXPECT_FALSE(fs::exists(copy));
+  EXPECT_EQ(navmap_tools::copy_georeference(root.string(), Placement::Odometry, out), copy);
+  EXPECT_EQ(read(copy), raw);
+  text(root / "fused" / "georef.yaml", moved);
+  EXPECT_EQ(navmap_tools::copy_georeference(root.string(), Placement::Fused, out), copy);
+  EXPECT_EQ(read(copy), moved);
+  // Fixes that did not place the map.
+  text(root / "georef.yaml", "georeferenced: false\nreason: too few fixes\n");
+  fs::remove(copy);
+  EXPECT_EQ(navmap_tools::copy_georeference(root.string(), Placement::Odometry, out), "");
+  EXPECT_FALSE(fs::exists(copy));
+}
