@@ -15,6 +15,7 @@ find_package(navmap_core REQUIRED)
 find_package(navmap_ros REQUIRED)
 find_package(navmap_ros_interfaces REQUIRED)
 find_package(PCL REQUIRED COMPONENTS common io kdtree search)
+find_package(yaml-cpp REQUIRED)
 
 # ---------------- Python package + CLI entry point ----------------
 ament_python_install_package(${PROJECT_NAME})
@@ -45,6 +46,14 @@ target_link_libraries(navmap_tools_cloud PUBLIC
   ${PCL_LIBRARIES}
 )
 
+# A StrataSLAM map (its open files) -> NavMap with StrataSLAM's layers
+add_library(navmap_tools_strataslam STATIC src/strataslam_import.cpp)
+set_target_properties(navmap_tools_strataslam PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_link_libraries(navmap_tools_strataslam PUBLIC navmap_tools_cloud yaml-cpp)
+
+add_executable(strataslam_to_navmap src/strataslam_to_navmap.cpp)
+target_link_libraries(strataslam_to_navmap navmap_tools_strataslam)
+
 add_executable(pointcloud_to_navmap src/pointcloud_to_navmap.cpp)
 target_link_libraries(pointcloud_to_navmap navmap_tools_cloud)
 
@@ -64,6 +73,7 @@ target_link_libraries(navmap_simplify
 
 install(TARGETS
   pointcloud_to_navmap
+  strataslam_to_navmap
   navmap_publisher
   navmap_simplify
   DESTINATION lib/${PROJECT_NAME}
@@ -82,6 +92,8 @@ if(BUILD_TESTING)
   target_link_libraries(test_cloud_to_navmap navmap_tools_cloud)
   ament_add_gtest(test_floor_holes test/test_floor_holes.cpp)
   target_link_libraries(test_floor_holes navmap_tools_cloud)
+  ament_add_gtest(test_strataslam_import test/test_strataslam_import.cpp)
+  target_link_libraries(test_strataslam_import navmap_tools_strataslam)
 
   find_package(ament_cmake_pytest REQUIRED)
   ament_add_pytest_test(navmap_tools_pytest test
